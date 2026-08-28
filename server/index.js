@@ -17,7 +17,7 @@ const port=process.env.PORT || 5000
 app.use(express.json())
 app.use(cookieParser())
 app.use(cors({
-    origin:["http://localhost:5173", "http://localhost:5174"],
+    origin:["https://ai-website-builder-2-df7w.onrender.com"],
     credentials:true
 }))
 app.use("/api/auth",authRouter)
