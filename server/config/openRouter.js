@@ -1,34 +1,47 @@
-const openRouterUrl = "https://openrouter.ai/api/v1/chat/completions"
-const model = process.env.OPENROUTER_MODEL || "z-ai/glm-4.5-air:free"
+const apiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY;
+const model = process.env.GEMINI_MODEL || "gemini-2.0-flash";
+const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
 
 export const generateResponse = async (prompt) => {
-    const res = await fetch(openRouterUrl, {
-        method: 'POST',
+    if (!apiKey) {
+        throw new Error("Missing Gemini API key. Set GEMINI_API_KEY or GOOGLE_API_KEY in server/.env");
+    }
+
+    const res = await fetch(geminiUrl, {
+        method: "POST",
         headers: {
-            Authorization: `Bearer ${process.env.OPENROUTER_API_KEY}`,
-            'Content-Type': 'application/json',
+            "Content-Type": "application/json",
         },
         body: JSON.stringify({
-            model: model,
-            messages: [
-                { role: "system", content: "You must return ONLY valid raw JSON." }
-                ,
+            systemInstruction: {
+                parts: [{ text: "You must return ONLY valid raw JSON." }],
+            },
+            contents: [
                 {
-                    role: 'user',
-                    content: prompt,
+                    role: "user",
+                    parts: [{ text: prompt }],
                 },
             ],
-            temperature: 0.2,
-            max_tokens: 12000
+            generationConfig: {
+                temperature: 0.2,
+                maxOutputTokens: 12000,
+            },
         }),
     });
 
-if(!res.ok){
-    const err=await res.text()
-    throw new Error(`OpenRouter request failed (${res.status}): ${err}`)
-}
+    if (!res.ok) {
+        const err = await res.text();
+        throw new Error(`Gemini request failed (${res.status}): ${err}`);
+    }
 
-const data=await res.json()
-return data.choices[0].message.content
+    const data = await res.json();
+    const text = data.candidates?.[0]?.content?.parts
+        ?.map((part) => part.text || "")
+        .join("") || "";
 
-}
+    if (!text) {
+        throw new Error("Gemini response did not contain any text content");
+    }
+
+    return text;
+};
