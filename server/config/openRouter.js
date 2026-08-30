@@ -1,5 +1,5 @@
 const openRouterUrl = "https://openrouter.ai/api/v1/chat/completions"
-const model = process.env.OPENROUTER_MODEL || "thinkingmachines/inkling:free"
+const model = process.env.OPENROUTER_MODEL || "z-ai/glm-4.5-air:free"
 
 export const generateResponse = async (prompt) => {
     const res = await fetch(openRouterUrl, {
