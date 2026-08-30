@@ -84,11 +84,9 @@ function WebsiteEditor() {
 
 
     useEffect(() => {
-        if (!iframeRef.current || !code) return;
-        const blob = new Blob([code], { type: "text/html" })
-        const url = URL.createObjectURL(blob)
-        iframeRef.current.src = url
-        return () => URL.revokeObjectURL(url)
+        if (!iframeRef.current) return;
+        const fallback = "<!DOCTYPE html><html><body style='margin:0;background:#fff;display:flex;align-items:center;justify-content:center;font-family:Arial,sans-serif;color:#111;'>Loading preview...</body></html>";
+        iframeRef.current.srcdoc = code || fallback
     }, [code])
 
     if (error) {
@@ -171,7 +169,7 @@ function WebsiteEditor() {
 
                 </div>
 
-                <iframe ref={iframeRef} sandbox='allow-scripts allow-same-origin allow-forms' className='flex-1 w-full bg-white' />
+                <iframe ref={iframeRef} srcDoc={code || "<!DOCTYPE html><html><body style='margin:0;background:#fff;display:flex;align-items:center;justify-content:center;font-family:Arial,sans-serif;color:#111;'>Loading preview...</body></html>"} sandbox='allow-scripts allow-same-origin allow-forms' className='flex-1 w-full bg-white' />
             </div>
 
             <AnimatePresence>
